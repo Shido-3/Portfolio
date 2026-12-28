@@ -67,6 +67,7 @@ k.scene("main", async () => {
 
         if (boundary.name) {
           player.onCollide(boundary.name, () => {
+            if (player.isInDialogue) return;
             player.isInDialogue = true;
             displayDialogue(
               dialogueData[boundary.name],
@@ -175,44 +176,37 @@ k.scene("main", async () => {
     stopAnims();
   });
 
-  k.onKeyDown((key) => {
+  // Runs once per frame, so speed doesn't depend on how many keys are held
+  // (or on keys Kaboom thinks are still held after you switch tabs)
+  k.onUpdate(() => {
     if (player.isInDialogue) return;
-    
-    const keyMap = {
-      right: k.isKeyDown("right"),
-      left: k.isKeyDown("left"),
-      up: k.isKeyDown("up"),
-      down: k.isKeyDown("down"),
-    };
 
     // Calculate movement vector
     let moveX = 0;
     let moveY = 0;
-    
-    if (keyMap.right) moveX += 1;
-    if (keyMap.left) moveX -= 1;
-    if (keyMap.up) moveY -= 1;
-    if (keyMap.down) moveY += 1;
-    
+
+    if (k.isKeyDown("right")) moveX += 1;
+    if (k.isKeyDown("left")) moveX -= 1;
+    if (k.isKeyDown("up")) moveY -= 1;
+    if (k.isKeyDown("down")) moveY += 1;
+
     // No movement if no keys are pressed
     if (moveX === 0 && moveY === 0) return;
-    
+
     // Normalize diagonal movement to maintain consistent speed
     const isDiagonal = moveX !== 0 && moveY !== 0;
-    const normalizedSpeed = isDiagonal ? player.speed * 0.407 : player.speed;
-    
-    // Apply movement
-    player.move(moveX * normalizedSpeed, moveY * normalizedSpeed);
-    
-    // Handle animations and direction based on priority
+    const speed = isDiagonal ? player.speed * Math.SQRT1_2 : player.speed;
+
+    player.move(moveX * speed, moveY * speed);
+
     // Horizontal movement takes precedence for sprite direction
     if (moveX !== 0) {
       player.flipX = moveX < 0; // true for left, false for right
       player.direction = moveX > 0 ? "right" : "left";
       if (player.curAnim() !== "walk-side") player.play("walk-side");
-    } 
+    }
     // Vertical movement only if no horizontal movement
-    else if (moveY !== 0) {
+    else {
       player.direction = moveY < 0 ? "up" : "down";
       const animName = moveY < 0 ? "walk-up" : "walk-down";
       if (player.curAnim() !== animName) player.play(animName);
@@ -251,4 +245,4 @@ function toggleAudio() {
 }
 
 audioButton.addEventListener("click", toggleAudio);
-document.addEventListener("keydown", (e) => { if (e.key === "m") toggleAudio(); });
+document.addEventListener("keydown", (e) => { if (e.key.toLowerCase() === "m") toggleAudio(); });

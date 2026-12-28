@@ -50,6 +50,12 @@
         user-select: none;
       }
 
+      /* Long text scrolls, and the Close button stays on screen */
+      #dialogue {
+        max-height: 55vh;
+        overflow-y: auto;
+      }
+
       .ui-close-btn {
         font-family: monogram, monospace;
         border-style: none;
@@ -97,7 +103,7 @@
     </style>
     <div id="app">
       <div>
-        <p class="note">Tap/Click around to move</p>
+        <p class="note">Tap/Click around to move<br>Press M to toggle music</p>
 
         <!-- Audio element -->
         <audio id="audio" loop paused>

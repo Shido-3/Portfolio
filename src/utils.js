@@ -1,8 +1,16 @@
+// Registered once, so listeners don't pile up with each dialogue
+addEventListener("keypress", (key) => {
+  if (key.code === "Enter") {
+    document.getElementById("close").click();
+  }
+});
+
 export function displayDialogue(text, onDisplayEnd) {
   const dialogueUI = document.getElementById("textbox-container");
   const dialogue = document.getElementById("dialogue");
 
   dialogueUI.style.display = "block";
+  dialogue.scrollTop = 0;
   let index = 0;
   let currentText = "";
   const intervalRef = setInterval(() => {
@@ -32,12 +40,6 @@ export function displayDialogue(text, onDisplayEnd) {
   }
 
   closeBtn.addEventListener("click", onCloseBtnClick);
-
-  addEventListener("keypress", (key) => {
-    if (key.code === "Enter") {
-      closeBtn.click();
-    }
-  });
 }
 
 export function setCamScale(k) {
